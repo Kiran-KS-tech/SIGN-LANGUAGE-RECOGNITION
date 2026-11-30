@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Analytics &amp; Evaluation | SignAssist AI</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="brand-container">
+      <div class="brand-icon">🖐</div>
+      <div>
+        <span class="brand-title">SignAssist AI</span>
+        <span class="brand-badge">IGNOU MCSP-232</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">Live Recognition</a></li>
+      <li><a href="/dictionary">Gesture Guide</a></li>
+      <li><a href="/trainer">Data Studio</a></li>
+      <li><a href="/history">History Logs</a></li>
+      <li><a href="/analytics" class="active">Model Analytics</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span class="badge">Student User</span>
+      <a href="/login" class="btn btn-secondary btn-sm">Account</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="page-header">
+      <h1 class="page-title">Machine Learning Model Analytics &amp; Evaluation</h1>
+      <p class="page-subtitle">Detailed classification metrics, confusion matrix, and feature extraction statistics for project validation.</p>
+    </header>
+
+    <!-- KPI Metric Cards -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1.25rem; margin-bottom:1.75rem;">
+      <div class="card">
+        <div style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">Active Algorithm</div>
+        <div id="stat-algo" style="font-size:1.5rem; font-weight:800; color:var(--primary); margin-top:0.25rem;">Loading...</div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">Test Accuracy</div>
+        <div id="stat-acc" style="font-size:1.5rem; font-weight:800; color:var(--success); margin-top:0.25rem;">--%</div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">Weighted F1-Score</div>
+        <div id="stat-f1" style="font-size:1.5rem; font-weight:800; color:var(--primary); margin-top:0.25rem;">--</div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">Total Trained Samples</div>
+        <div id="stat-samples" style="font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:0.25rem;">--</div>
+      </div>
+    </div>
+
+    <!-- Feature Extraction & Pipeline Details -->
+    <div class="card" style="margin-bottom:1.75rem;">
+      <div class="card-header">
+        <h2 class="card-title">Feature Extraction &amp; Normalization Pipeline</h2>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">
+        MediaPipe extracts 21 spatial landmarks \((x_i, y_i, z_i)\). To guarantee translation invariance and scale invariance across varying user distances from the webcam:
+      </p>
+      <div style="background:var(--bg-main); padding:1rem; border-radius:8px; border:1px solid var(--border); font-family:monospace; font-size:0.85rem; line-height:1.6;">
+        1. Translation Normalization: x'_i = x_i - x_0, &nbsp; y'_i = y_i - y_0, &nbsp; z'_i = z_i - z_0 &nbsp; (wrist index 0 at origin)<br>
+        2. Scale Normalization: d_max = max(sqrt(x'_i^2 + y'_i^2 + z'_i^2)), &nbsp; x''_i = x'_i / d_max<br>
+        3. Feature Vector: 63 normalized coordinates fed into Scikit-Learn Classifier.
+      </div>
+    </div>
+
+    <!-- Confusion Matrix Card -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Confusion Matrix (Class-by-Class Prediction Distribution)</h2>
+        <span id="matrix-status" class="badge">Evaluation Split (20% Holdout)</span>
+      </div>
+
+      <div class="table-responsive" style="max-height: 480px; overflow-y:auto;">
+        <table id="confusion-matrix-table" style="font-size:0.75rem;">
+          <tbody id="matrix-tbody">
+            <tr>
+              <td style="text-align:center; padding:2rem;">Loading confusion matrix...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Sign Language Recognition System &copy; 2026 &bull; MCA Final Year Project (IGNOU MCSP-232)
+  </footer>
+
+  <script>
+    async function loadAnalytics() {
+      try {
+        const res = await fetch('/api/model/info');
+        const info = await res.json();
+
+        if (info.status === 'empty') {
+          document.getElementById('stat-algo').textContent = 'No Model';
+          return;
+        }
+
+        document.getElementById('stat-algo').textContent = info.algorithm || 'Random Forest';
+        document.getElementById('stat-acc').textContent = `${(info.accuracy * 100).toFixed(1)}%`;
+        document.getElementById('stat-f1').textContent = info.f1_score ? info.f1_score.toFixed(3) : '--';
+        document.getElementById('stat-samples').textContent = `${info.total_samples} (${info.labels ? info.labels.length : 0} classes)`;
+
+        renderConfusionMatrix(info.labels, info.confusion_matrix);
+      } catch (e) {
+        console.error('Analytics error:', e);
+      }
+    }
+
+    function renderConfusionMatrix(labels, matrix) {
+      if (!labels || !matrix) return;
+      const tbody = document.getElementById('matrix-tbody');
+      
+      let html = '<tr><th>Actual \\ Pred</th>' + labels.map(l => `<th style="text-align:center;">${l}</th>`).join('') + '</tr>';
+      
+      for (let i = 0; i < labels.length; i++) {
+        html += `<tr><th style="white-space:nowrap;">${labels[i]}</th>`;
+        for (let j = 0; j < labels.length; j++) {
+          const val = matrix[i][j];
+          const isDiag = (i === j);
+          let bg = 'transparent';
+          let color = 'inherit';
+          if (isDiag && val > 0) {
+            bg = 'rgba(16, 185, 129, 0.2)';
+            color = 'var(--success)';
+          } else if (!isDiag && val > 0) {
+            bg = 'rgba(239, 68, 68, 0.15)';
+            color = 'var(--danger)';
+          }
+          html += `<td style="text-align:center; background:${bg}; color:${color}; font-weight:${val > 0 ? '700' : '400'};">${val}</td>`;
+        }
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+    }
+
+    loadAnalytics();
+  </script>
+</body>
+</html>

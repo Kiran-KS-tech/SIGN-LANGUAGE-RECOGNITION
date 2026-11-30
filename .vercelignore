@@ -1,0 +1,13 @@
+.git
+.gitignore
+__pycache__
+*.pyc
+.venv/
+venv/
+env/
+.system_generated
+render.yaml
+Procfile
+test_server.py
+test_system.py
+*.log

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Language Recognition System | Live Assistant</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <!-- MediaPipe Hands & Camera Dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="brand-container">
+      <div class="brand-icon">🖐</div>
+      <div>
+        <span class="brand-title">SignAssist AI</span>
+        <span class="brand-badge">IGNOU MCSP-232</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/" class="active">Live Recognition</a></li>
+      <li><a href="/dictionary">Gesture Guide</a></li>
+      <li><a href="/trainer">Data Studio</a></li>
+      <li><a href="/history">History Logs</a></li>
+      <li><a href="/analytics">Model Analytics</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span id="user-badge" class="badge">Student User</span>
+      <a href="/login" class="btn btn-secondary btn-sm" id="auth-btn">Account</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="page-header">
+      <h1 class="page-title">Real-Time Sign Language Recognition</h1>
+      <p class="page-subtitle">Translates hand gestures from your webcam into live text and spoken audio using MediaPipe and Machine Learning.</p>
+    </header>
+
+    <div class="grid-recognition">
+      <!-- Left Column: Camera Feed & Tracking Canvas -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live Camera Feed</h2>
+          <div style="display:flex; gap:0.5rem;">
+            <button id="start-cam-btn" class="btn btn-primary btn-sm">▶ Start Camera</button>
+            <button id="stop-cam-btn" class="btn btn-danger btn-sm" style="display:none;">⏹ Stop Camera</button>
+          </div>
+        </div>
+
+        <div class="camera-wrapper">
+          <video id="webcam-video" autoplay playsinline muted></video>
+          <canvas id="landmark-canvas"></canvas>
+          <div class="camera-overlay-stats">
+            <span id="hand-status" class="badge"><span class="badge-dot" style="background:#ef4444"></span> Camera Offline</span>
+            <span id="fps-badge" class="badge">0 FPS</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-muted);">
+          <span>🖐 Single-Hand &amp; Dual-Hand (Two Hands) Recognition</span>
+          <span>42 Landmarks (Dual 3D Tracking)</span>
+        </div>
+      </section>
+
+      <!-- Right Column: Recognition Result, Speech & Communication Panel -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Translation & Speech Engine</h2>
+          <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.85rem; cursor:pointer;">
+            <input type="checkbox" id="auto-speak-toggle" checked>
+            <span>Auto-Speak Signs</span>
+          </label>
+        </div>
+
+        <!-- Predicted Gesture Big Display -->
+        <div class="recognition-hero">
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Recognized Sign</div>
+          <div id="predicted-sign" class="predicted-sign-text">—</div>
+          <div id="dual-hands-detail" style="font-size:0.8rem; font-weight:600; color:var(--text-muted); margin-top:0.15rem; min-height:1.2rem;"></div>
+          
+          <div class="confidence-bar-wrapper">
+            <div class="confidence-label">
+              <span>Confidence Score</span>
+              <span id="confidence-val">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="confidence-bar" class="progress-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sentence Builder Box -->
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
+            <span class="form-label" style="margin-bottom:0;">Constructed Sentence / Message</span>
+            <button id="copy-btn" class="btn btn-secondary btn-sm" style="padding:2px 8px;">Copy</button>
+          </div>
+          <div id="sentence-output" class="sentence-box">Recognized speech will appear here...</div>
+
+          <div class="sentence-controls">
+            <button id="speak-sentence-btn" class="btn btn-success btn-sm">🔊 Speak Sentence</button>
+            <button id="space-btn" class="btn btn-secondary btn-sm">␣ Space</button>
+            <button id="backspace-btn" class="btn btn-secondary btn-sm">⌫ Backspace</button>
+            <button id="clear-sentence-btn" class="btn btn-danger btn-sm">Clear</button>
+          </div>
+        </div>
+
+        <!-- TTS Voice Settings -->
+        <div style="margin-top: 1.25rem;">
+          <label class="form-label">Speech Synthesis Voice</label>
+          <select id="voice-select" class="form-control" style="font-size:0.82rem; padding:0.45rem 0.65rem;">
+            <option>Loading browser voices...</option>
+          </select>
+        </div>
+
+        <!-- Quick Reference Tray -->
+        <div style="margin-top: 1.25rem;">
+          <label class="form-label">Supported Gestures Quick Reference</label>
+          <div class="gesture-tray">
+            <span class="gesture-chip">A - Z</span>
+            <span class="gesture-chip">0 - 9</span>
+            <span class="gesture-chip">HELLO</span>
+            <span class="gesture-chip">THANK YOU</span>
+            <span class="gesture-chip">YES</span>
+            <span class="gesture-chip">NO</span>
+            <span class="gesture-chip">HELP</span>
+            <span class="gesture-chip">PLEASE</span>
+            <span class="gesture-chip">I LOVE YOU</span>
+            <span class="gesture-chip">PEACE</span>
+            <span class="gesture-chip">OKAY</span>
+            <span class="gesture-chip">STOP</span>
+            <span class="gesture-chip" style="background:var(--primary-light); color:var(--primary);">NAMASTE (2-Hand)</span>
+            <span class="gesture-chip" style="background:var(--primary-light); color:var(--primary);">HOUSE (2-Hand)</span>
+            <span class="gesture-chip" style="background:var(--primary-light); color:var(--primary);">BOOK (2-Hand)</span>
+            <span class="gesture-chip" style="background:var(--primary-light); color:var(--primary);">TIME (2-Hand)</span>
+            <span class="gesture-chip" style="background:var(--primary-light); color:var(--primary);">CLAP (2-Hand)</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Sign Language Recognition System &copy; 2026 &bull; MCA Final Year Project (IGNOU MCSP-232) &bull; Computer Vision &amp; Assistive AI
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/static/js/camera.js"></script>
+  <script src="/static/js/recognition.js"></script>
+</body>
+</html>

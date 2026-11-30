@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dataset Studio &amp; Model Trainer | SignAssist AI</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="brand-container">
+      <div class="brand-icon">🖐</div>
+      <div>
+        <span class="brand-title">SignAssist AI</span>
+        <span class="brand-badge">IGNOU MCSP-232</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">Live Recognition</a></li>
+      <li><a href="/dictionary">Gesture Guide</a></li>
+      <li><a href="/trainer" class="active">Data Studio</a></li>
+      <li><a href="/history">History Logs</a></li>
+      <li><a href="/analytics">Model Analytics</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span class="badge">Student User</span>
+      <a href="/login" class="btn btn-secondary btn-sm">Account</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="page-header">
+      <h1 class="page-title">Dataset Collection Studio &amp; Model Training</h1>
+      <p class="page-subtitle">Record your own hand landmarks directly through the browser and retrain scikit-learn models in real time.</p>
+    </header>
+
+    <div class="grid-recognition">
+      <!-- Left Column: Camera Feed -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live Sample Capture</h2>
+          <button id="trainer-start-cam-btn" class="btn btn-primary btn-sm">▶ Open Camera</button>
+        </div>
+
+        <div class="camera-wrapper">
+          <video id="trainer-video" autoplay playsinline muted></video>
+          <canvas id="trainer-canvas"></canvas>
+        </div>
+
+        <!-- Recording Controls -->
+        <div style="margin-top: 1.25rem;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+            <div>
+              <label class="form-label">Select Existing Sign</label>
+              <select id="trainer-label-select" class="form-control">
+                <option value="">Loading gestures...</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Or New Custom Sign Label</label>
+              <input type="text" id="custom-label-input" class="form-control" placeholder="e.g. WELCOME, WATER, 8">
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <button id="record-samples-btn" class="btn btn-success" disabled>⏺ Record 40 Landmark Frames</button>
+            <span id="record-status-msg" style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">Camera not started</span>
+          </div>
+
+          <div class="progress-bar-bg" style="height: 10px;">
+            <div id="record-progress-bar" class="progress-bar-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Model Training & Evaluation Panel -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Model Retraining &amp; Tuning</h2>
+        </div>
+
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1.25rem;">
+          Whenever you collect new gesture samples, train a new model instance. The system evaluates accuracy on an 80/20 train-test split and updates the active model.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Machine Learning Classifier Algorithm</label>
+          <select id="algo-select" class="form-control">
+            <option value="Random Forest" selected>Random Forest Classifier (Ensemble, 120 trees)</option>
+            <option value="SVM">Support Vector Machine (RBF Kernel, C=5.0)</option>
+            <option value="KNN">K-Nearest Neighbors (k=5, Distance-weighted)</option>
+          </select>
+        </div>
+
+        <div style="margin-top:1.25rem;">
+          <button id="trigger-train-btn" class="btn btn-primary" style="width:100%;">⚙ Retrain &amp; Deploy Model Now</button>
+          <div id="train-status-msg" style="margin-top:0.75rem; font-size:0.85rem; min-height:1.5rem; text-align:center;"></div>
+        </div>
+
+        <!-- Results Card -->
+        <div id="train-results-card" style="display:none; margin-top:1.5rem; padding:1.25rem; background:var(--primary-light); border-radius:var(--radius-md); border:1px solid var(--border);">
+          <h3 style="font-size:1rem; font-weight:700; color:var(--primary); margin-bottom:0.75rem;">Training Evaluation Summary</h3>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:0.75rem; text-align:center;">
+            <div style="background:var(--bg-card); padding:0.75rem; border-radius:8px;">
+              <div style="font-size:0.75rem; color:var(--text-muted);">Test Accuracy</div>
+              <div id="result-accuracy" style="font-size:1.4rem; font-weight:800; color:var(--success);">--</div>
+            </div>
+            <div style="background:var(--bg-card); padding:0.75rem; border-radius:8px;">
+              <div style="font-size:0.75rem; color:var(--text-muted);">F1-Score</div>
+              <div id="result-f1" style="font-size:1.4rem; font-weight:800; color:var(--primary);">--</div>
+            </div>
+            <div style="background:var(--bg-card); padding:0.75rem; border-radius:8px;">
+              <div style="font-size:0.75rem; color:var(--text-muted);">Dataset Size</div>
+              <div id="result-samples" style="font-size:1.1rem; font-weight:800; color:var(--text-main);">--</div>
+            </div>
+          </div>
+          <div style="margin-top:0.75rem; text-align:center;">
+            <a href="/analytics" class="btn btn-secondary btn-sm">View Confusion Matrix &amp; Analytics &rarr;</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Sign Language Recognition System &copy; 2026 &bull; MCA Final Year Project (IGNOU MCSP-232)
+  </footer>
+
+  <script src="/static/js/camera.js"></script>
+  <script src="/static/js/trainer.js"></script>
+</body>
+</html>

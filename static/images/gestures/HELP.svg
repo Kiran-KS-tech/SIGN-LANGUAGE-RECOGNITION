@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="100%" height="100%">
+
+  <defs>
+    <!-- Background Gradient -->
+    <radialGradient id="bgGrad" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="85%" stop-color="#f1f5f9" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </radialGradient>
+
+    <!-- Natural Human Skin Tone Gradients -->
+    <linearGradient id="skinBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd5b8" />
+      <stop offset="40%" stop-color="#f5ba93" />
+      <stop offset="80%" stop-color="#e39d74" />
+      <stop offset="100%" stop-color="#cb7e54" />
+    </linearGradient>
+
+    <linearGradient id="fingerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffe1cc" />
+      <stop offset="30%" stop-color="#f7be99" />
+      <stop offset="75%" stop-color="#e8a37b" />
+      <stop offset="100%" stop-color="#cf8459" />
+    </linearGradient>
+
+    <linearGradient id="shadowSkin" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d9825b" />
+      <stop offset="100%" stop-color="#a8532f" />
+    </linearGradient>
+
+    <!-- Fingernail Gradient -->
+    <linearGradient id="nailGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff1ec" />
+      <stop offset="45%" stop-color="#ffd2c2" />
+      <stop offset="90%" stop-color="#f3b49f" />
+      <stop offset="100%" stop-color="#dc937c" />
+    </linearGradient>
+
+    <!-- Soft Drop Shadow for Overlapping Fingers -->
+    <filter id="softShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#803418" flood-opacity="0.22"/>
+    </filter>
+    <filter id="fingerShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="2" dy="2" stdDeviation="2.5" flood-color="#5c1f09" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+    
+  <!-- Card Frame -->
+  <rect width="260" height="260" rx="18" fill="url(#bgGrad)"/>
+  <rect x="5" y="5" width="250" height="250" rx="14" fill="#ffffff" fill-opacity="0.85" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Sign Title Badge -->
+  <rect x="14" y="14" width="74" height="36" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="51.0" y="39" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" fill="#1d4ed8" text-anchor="middle">HELP</text>
+  <!-- Realistic Hand Graphics -->
+  <g filter="url(#softShadow)">
+
+        <!-- Bottom Open Base Hand (Horizontal) -->
+        <g filter="url(#softShadow)">
+          <path d="M 45,178 C 45,165 60,160 85,160 L 200,160 C 215,160 220,172 215,185 C 205,192 65,192 45,178 Z" fill="url(#skinBase)" stroke="#bd6b44" stroke-width="1.8"/>
+          <!-- Fingers of Base Hand -->
+          <ellipse cx="205" cy="172" rx="6" ry="7" fill="url(#nailGrad)" stroke="#c27453" stroke-width="0.8"/>
+        </g>
+        <!-- Top Thumbs-Up Fist Resting on Base -->
+        <g filter="url(#softShadow)" transform="translate(30, -32)">
+          <rect x="75" y="132" width="60" height="55" rx="18" fill="url(#skinBase)" stroke="#bd6b44" stroke-width="1.8"/>
+          <!-- 4 Curled Fingers -->
+          <path d="M 85,148 Q 95,152 105,148" stroke="#ad5c35" stroke-width="1.2" fill="none"/>
+          <path d="M 85,162 Q 95,166 105,162" stroke="#ad5c35" stroke-width="1.2" fill="none"/>
+          <!-- Upright Thumbs-Up -->
+          <path d="M 82,136 C 78,115 82,95 94,84 C 105,82 112,90 110,105 C 106,120 102,135 98,142 Z" fill="url(#skinBase)" stroke="#bd6b44" stroke-width="1.8"/>
+          <ellipse cx="98" cy="92" rx="6" ry="7.5" fill="url(#nailGrad)" stroke="#c27453" stroke-width="1"/>
+        </g>
+        <text x="130" y="246" font-family="system-ui" font-size="11.5" font-weight="700" fill="#2563eb" text-anchor="middle">Thumbs-Up Fist on Flat Base Palm</text>
+        
+  </g>
+</svg>

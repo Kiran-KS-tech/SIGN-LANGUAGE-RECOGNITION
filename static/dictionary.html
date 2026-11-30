@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gesture Dictionary | SignAssist AI</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="brand-container">
+      <div class="brand-icon">🖐</div>
+      <div>
+        <span class="brand-title">SignAssist AI</span>
+        <span class="brand-badge">IGNOU MCSP-232</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">Live Recognition</a></li>
+      <li><a href="/dictionary" class="active">Gesture Guide</a></li>
+      <li><a href="/trainer">Data Studio</a></li>
+      <li><a href="/history">History Logs</a></li>
+      <li><a href="/analytics">Model Analytics</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span class="badge">Student User</span>
+      <a href="/login" class="btn btn-secondary btn-sm">Account</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end;">
+      <div>
+        <h1 class="page-title">Sign Language Dictionary &amp; Reference Guide</h1>
+        <p class="page-subtitle">Learn the hand postures, finger alignments, and landmark conventions recognized by the AI model.</p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+        <input type="text" id="search-input" class="form-control" placeholder="🔍 Search gesture..." style="width:160px; font-size:0.82rem; padding:0.35rem 0.65rem;">
+        <button class="btn btn-secondary btn-sm filter-btn active" data-filter="all">All</button>
+        <button class="btn btn-secondary btn-sm filter-btn" data-filter="Alphabet">Alphabets</button>
+        <button class="btn btn-secondary btn-sm filter-btn" data-filter="Number">Numbers</button>
+        <button class="btn btn-secondary btn-sm filter-btn" data-filter="Word">Words</button>
+        <button class="btn btn-secondary btn-sm filter-btn" data-filter="Two-Handed">🤝 Two-Handed</button>
+      </div>
+    </header>
+
+    <div id="gesture-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem;">
+      <!-- Populated dynamically via /api/gestures -->
+      <div style="grid-column: 1 / -1; text-align:center; padding: 2rem; color:var(--text-muted);">Loading gestures from database...</div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Sign Language Recognition System &copy; 2026 &bull; MCA Final Year Project (IGNOU MCSP-232)
+  </footer>
+
+  <script>
+    let allGestures = [];
+
+    async function loadDictionary() {
+      try {
+        const res = await fetch('/api/gestures');
+        allGestures = await res.json();
+        renderGestures('all');
+      } catch (e) {
+        document.getElementById('gesture-grid').innerHTML = `<div style="grid-column: 1/-1; color:var(--danger)">Error loading dictionary: ${e.message}</div>`;
+      }
+    }
+
+    let currentFilter = 'all';
+
+    function speakGesture(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function renderGestures() {
+      const grid = document.getElementById('gesture-grid');
+      const searchTerm = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+
+      let filtered = currentFilter === 'all' 
+        ? allGestures 
+        : allGestures.filter(g => g.category === currentFilter);
+
+      if (searchTerm) {
+        filtered = filtered.filter(g => 
+          g.label.toLowerCase().includes(searchTerm) || 
+          (g.description && g.description.toLowerCase().includes(searchTerm))
+        );
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 2.5rem; color:var(--text-muted);">No gestures match your search criteria.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(g => {
+        const isBimanual = g.category === 'Two-Handed';
+        const imgName = encodeURIComponent(g.label);
+        const imgJpg = `/static/images/gestures/${imgName}.jpg`;
+        const imgSvg = `/static/images/gestures/${imgName}.svg`;
+
+        return `
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; transition:transform 0.15s, box-shadow 0.15s;">
+          <div>
+            <!-- Header: Label & Category Badge -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <span style="font-size: 1.85rem; font-weight: 900; color:var(--primary); line-height:1;">${g.label}</span>
+              <span class="badge" style="background:${isBimanual ? '#f3e8ff' : 'var(--primary-light)'}; color:${isBimanual ? '#9333ea' : 'var(--primary)'}; font-size:0.72rem; font-weight:700;">
+                ${isBimanual ? '🤝 Two-Handed' : g.category}
+              </span>
+            </div>
+
+            <!-- Visual Gesture Image Container -->
+            <div style="width:100%; height:200px; background:#f8fafc; border-radius:12px; overflow:hidden; margin-bottom:0.85rem; display:flex; align-items:center; justify-content:center; border:1px solid var(--border); box-shadow:inset 0 1px 3px rgba(0,0,0,0.03);">
+              <img src="${imgJpg}" alt="${g.label} Gesture Handshape" 
+                   style="width:100%; height:100%; object-fit:contain; padding:6px; transition:transform 0.2s ease-in-out; border-radius:8px;" 
+                   onmouseover="this.style.transform='scale(1.06)'" 
+                   onmouseout="this.style.transform='scale(1.0)'"
+                   onerror="if (!this.getAttribute('data-tried-svg')) { this.setAttribute('data-tried-svg', '1'); this.src='${imgSvg}'; } else { this.onerror=null; this.src='/static/images/gestures/HELLO.svg'; }" 
+                   loading="lazy" />
+            </div>
+
+            <!-- Description -->
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height:1.45; min-height:2.6rem;">${g.description || 'Standard hand posture and landmark formation.'}</p>
+          </div>
+
+          <!-- Bottom Actions: Pronounce & Specs -->
+          <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+            <button class="btn btn-secondary btn-sm" onclick="speakGesture('${g.label}')" style="padding:2px 8px; font-size:0.78rem;">
+              🔊 Pronounce
+            </button>
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight:600;">
+              ${isBimanual ? 'Dual 42 Landmarks' : '21 Landmarks (63-D)'}
+            </span>
+          </div>
+        </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        currentFilter = e.target.dataset.filter;
+        renderGestures();
+      });
+    });
+
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', () => renderGestures());
+    }
+
+    loadDictionary();
+  </script>
+</body>
+</html>

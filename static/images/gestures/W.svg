@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="100%" height="100%">
+
+  <defs>
+    <!-- Background Gradient -->
+    <radialGradient id="bgGrad" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="85%" stop-color="#f1f5f9" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </radialGradient>
+
+    <!-- Natural Human Skin Tone Gradients -->
+    <linearGradient id="skinBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd5b8" />
+      <stop offset="40%" stop-color="#f5ba93" />
+      <stop offset="80%" stop-color="#e39d74" />
+      <stop offset="100%" stop-color="#cb7e54" />
+    </linearGradient>
+
+    <linearGradient id="fingerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffe1cc" />
+      <stop offset="30%" stop-color="#f7be99" />
+      <stop offset="75%" stop-color="#e8a37b" />
+      <stop offset="100%" stop-color="#cf8459" />
+    </linearGradient>
+
+    <linearGradient id="shadowSkin" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d9825b" />
+      <stop offset="100%" stop-color="#a8532f" />
+    </linearGradient>
+
+    <!-- Fingernail Gradient -->
+    <linearGradient id="nailGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff1ec" />
+      <stop offset="45%" stop-color="#ffd2c2" />
+      <stop offset="90%" stop-color="#f3b49f" />
+      <stop offset="100%" stop-color="#dc937c" />
+    </linearGradient>
+
+    <!-- Soft Drop Shadow for Overlapping Fingers -->
+    <filter id="softShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#803418" flood-opacity="0.22"/>
+    </filter>
+    <filter id="fingerShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="2" dy="2" stdDeviation="2.5" flood-color="#5c1f09" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+    
+  <!-- Card Frame -->
+  <rect width="260" height="260" rx="18" fill="url(#bgGrad)"/>
+  <rect x="5" y="5" width="250" height="250" rx="14" fill="#ffffff" fill-opacity="0.85" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Sign Title Badge -->
+  <rect x="14" y="14" width="38" height="36" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="33.0" y="39" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" fill="#1d4ed8" text-anchor="middle">W</text>
+  <!-- Realistic Hand Graphics -->
+  <g filter="url(#softShadow)">
+
+        <!-- Wrist / Lower Forearm -->
+        <path d="M 100,240 C 100,205 92,190 95,175 L 165,175 C 168,190 160,205 160,240 Z" fill="url(#skinBase)" stroke="#bd6b44" stroke-width="1.8"/>
+        <path d="M 108,185 Q 130,192 152,185" stroke="#c06e47" stroke-width="1.2" fill="none" opacity="0.6"/>
+        
+
+        <!-- Anatomical Palm Base with Thenar & Hypothenar Eminence -->
+        <path d="M 95,178 C 82,150 78,125 90,105 C 105,98 155,98 170,105 C 182,125 178,150 165,178 C 150,183 110,183 95,178 Z" fill="url(#skinBase)" stroke="#bd6b44" stroke-width="1.8"/>
+        <!-- Lifeline & Head Creases -->
+        <path d="M 100,120 C 110,140 125,160 135,175" stroke="#ba653c" stroke-width="1.4" fill="none" opacity="0.65" stroke-linecap="round"/>
+        <path d="M 105,130 C 125,135 145,138 162,132" stroke="#ba653c" stroke-width="1.2" fill="none" opacity="0.55" stroke-linecap="round"/>
+        <path d="M 108,142 C 128,148 145,152 165,148" stroke="#ba653c" stroke-width="1.2" fill="none" opacity="0.5" stroke-linecap="round"/>
+        
+<g transform="rotate(-5 105 110)">
+  <path d="
+      M 96.5,110
+      C 95.5,88.4 94.5,81.19999999999999 95.0,70.4
+      C 94.5,59.599999999999994 97.775,45.2 99.9,46
+      C 101.6,39 108.4,39 110.1,46
+      C 112.225,45.2 115.5,59.599999999999994 115.0,70.4
+      C 115.5,81.19999999999999 114.5,88.4 113.5,110
+      Z
+    " fill="url(#fingerGrad)" stroke="#bd6b44" stroke-width="1.6" filter="url(#fingerShadow)"/>
+  <path d="M 99.05,77.6 Q 105,80.1 110.95,77.6" stroke="#ad5c35" stroke-width="1.3" fill="none" opacity="0.75" stroke-linecap="round"/>
+  <path d="M 99.9,81.6 Q 105,83.6 110.1,81.6" stroke="#ad5c35" stroke-width="1.0" fill="none" opacity="0.6" stroke-linecap="round"/>
+  <path d="M 99.9,58.160000000000004 Q 105,60.160000000000004 110.1,58.160000000000004" stroke="#ad5c35" stroke-width="1.2" fill="none" opacity="0.7" stroke-linecap="round"/>
+  <!-- Fingernail -->
+  <ellipse cx="105" cy="49.64" rx="5.27" ry="7.2" fill="url(#nailGrad)" stroke="#c27453" stroke-width="1"/>
+  <path d="M 101.838,53.4 Q 105,49.4 108.162,53.4 Z" fill="#ffffff" opacity="0.55"/>
+</g>
+<g >
+  <path d="
+      M 117.25,110
+      C 116.25,84.8 115.25,76.4 115.75,63.800000000000004
+      C 115.25,51.2 118.5625,34.4 120.75,34
+      C 122.5,27 129.5,27 131.25,34
+      C 133.4375,34.4 136.75,51.2 136.25,63.800000000000004
+      C 136.75,76.4 135.75,84.8 134.75,110
+      Z
+    " fill="url(#fingerGrad)" stroke="#bd6b44" stroke-width="1.6" filter="url(#fingerShadow)"/>
+  <path d="M 119.875,72.2 Q 126,74.7 132.125,72.2" stroke="#ad5c35" stroke-width="1.3" fill="none" opacity="0.75" stroke-linecap="round"/>
+  <path d="M 120.75,76.2 Q 126,78.2 131.25,76.2" stroke="#ad5c35" stroke-width="1.0" fill="none" opacity="0.6" stroke-linecap="round"/>
+  <path d="M 120.75,49.52 Q 126,51.52 131.25,49.52" stroke="#ad5c35" stroke-width="1.2" fill="none" opacity="0.7" stroke-linecap="round"/>
+  <!-- Fingernail -->
+  <ellipse cx="126" cy="39.08" rx="5.425" ry="8.4" fill="url(#nailGrad)" stroke="#c27453" stroke-width="1"/>
+  <path d="M 122.745,43.8 Q 126,39.8 129.255,43.8 Z" fill="#ffffff" opacity="0.55"/>
+</g>
+<g transform="rotate(4 147 110)">
+  <path d="
+      M 138.75,110
+      C 137.75,87.19999999999999 136.75,79.6 137.25,68.2
+      C 136.75,56.8 139.9875,41.6 142.05,42
+      C 143.7,35 150.3,35 151.95,42
+      C 154.0125,41.6 157.25,56.8 156.75,68.2
+      C 157.25,79.6 156.25,87.19999999999999 155.25,110
+      Z
+    " fill="url(#fingerGrad)" stroke="#bd6b44" stroke-width="1.6" filter="url(#fingerShadow)"/>
+  <path d="M 141.225,75.80000000000001 Q 147,78.30000000000001 152.775,75.80000000000001" stroke="#ad5c35" stroke-width="1.3" fill="none" opacity="0.75" stroke-linecap="round"/>
+  <path d="M 142.05,79.80000000000001 Q 147,81.80000000000001 151.95,79.80000000000001" stroke="#ad5c35" stroke-width="1.0" fill="none" opacity="0.6" stroke-linecap="round"/>
+  <path d="M 142.05,55.28 Q 147,57.28 151.95,55.28" stroke="#ad5c35" stroke-width="1.2" fill="none" opacity="0.7" stroke-linecap="round"/>
+  <!-- Fingernail -->
+  <ellipse cx="147" cy="46.120000000000005" rx="5.115" ry="7.6000000000000005" fill="url(#nailGrad)" stroke="#c27453" stroke-width="1"/>
+  <path d="M 143.931,50.2 Q 147,46.2 150.069,50.2 Z" fill="#ffffff" opacity="0.55"/>
+</g>
+<g transform="rotate(9 167 116)">
+  <path d="
+      M 159.5,116
+      C 158.5,97.4 157.5,91.19999999999999 158.0,81.9
+      C 157.5,72.6 160.625,60.2 162.5,62
+      C 164.0,55 170.0,55 171.5,62
+      C 173.375,60.2 176.5,72.6 176.0,81.9
+      C 176.5,91.19999999999999 175.5,97.4 174.5,116
+      Z
+    " fill="url(#fingerGrad)" stroke="#bd6b44" stroke-width="1.6" filter="url(#fingerShadow)"/>
+  <path d="M 161.75,88.1 Q 167,90.6 172.25,88.1" stroke="#ad5c35" stroke-width="1.3" fill="none" opacity="0.75" stroke-linecap="round"/>
+  <path d="M 162.5,92.1 Q 167,94.1 171.5,92.1" stroke="#ad5c35" stroke-width="1.0" fill="none" opacity="0.6" stroke-linecap="round"/>
+  <path d="M 162.5,71.36 Q 167,73.36 171.5,71.36" stroke="#ad5c35" stroke-width="1.2" fill="none" opacity="0.7" stroke-linecap="round"/>
+  <!-- Fingernail -->
+  <ellipse cx="167" cy="64.44" rx="4.65" ry="6.2" fill="url(#nailGrad)" stroke="#c27453" stroke-width="1"/>
+  <path d="M 164.21,67.4 Q 167,63.400000000000006 169.79,67.4 Z" fill="#ffffff" opacity="0.55"/>
+</g>
+
+        <g transform="rotate(-36 82 145)">
+          <path d="M 68,145 C 64,120 70,105 82,90 C 94,88 102,96 100,108 C 98,125 96,145 92,155 Z" fill="url(#skinBase)" stroke="#bd6b44" stroke-width="1.8" filter="url(#fingerShadow)"/>
+          <ellipse cx="88" cy="98" rx="6.5" ry="8" fill="url(#nailGrad)" stroke="#c27453" stroke-width="1"/>
+          <path d="M 80,122 Q 90,125 98,121" stroke="#ad5c35" stroke-width="1.3" fill="none"/>
+        </g>
+        
+  </g>
+</svg>
