@@ -340,11 +340,11 @@ def log_prediction_transaction(user_id, handedness, landmarks_63, model_id, pred
         conn.close()
 
 
-def get_recent_history(limit=50):
+def get_recent_history(limit=50, user_id=None):
     """Fetches recent recognized gestures with timestamps and confidence."""
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("""
+    query = """
         SELECT 
             p.prediction_id,
             p.predicted_label,
@@ -360,9 +360,14 @@ def get_recent_history(limit=50):
         LEFT JOIN User u ON gr.user_id = u.user_id
         JOIN Text_Output t ON t.prediction_id = p.prediction_id
         LEFT JOIN Speech_Output s ON s.text_output_id = t.text_output_id
-        ORDER BY t.created_at DESC
-        LIMIT ?
-    """, (limit,))
+    """
+    params = []
+    if user_id is not None:
+        query += " WHERE gr.user_id = ?"
+        params.append(user_id)
+    query += " ORDER BY t.created_at DESC LIMIT ?"
+    params.append(limit)
+    cursor.execute(query, tuple(params))
     rows = cursor.fetchall()
     conn.close()
     return [dict(row) for row in rows]

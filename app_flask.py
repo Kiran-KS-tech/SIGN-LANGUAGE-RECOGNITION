@@ -159,7 +159,8 @@ def model_info():
 @app.route("/api/history", methods=["GET"])
 def history_api():
     limit = int(request.args.get("limit", 50))
-    rows = database.get_recent_history(limit=limit)
+    user_id = request.args.get("user_id", type=int)
+    rows = database.get_recent_history(limit=limit, user_id=user_id)
     return jsonify(rows)
 
 
@@ -188,21 +189,94 @@ def stats_api():
 
 @app.route("/api/auth/login", methods=["POST"])
 def login_api():
-    data = request.get_json(force=True)
-    username = data.get("username", "")
-    password = data.get("password", "")
+    data = request.get_json(force=True) or {}
+    identifier = (data.get("username") or "").strip()
+    password = data.get("password") or ""
+
+    if not identifier or not password:
+        return jsonify({"detail": "Username and password are required.", "error": "Username and password are required."}), 400
 
     conn = database.get_db_connection()
     cur = conn.cursor()
-    cur.execute("SELECT user_id, username, email, password_hash, role FROM User WHERE username = ?;", (username,))
+    cur.execute(
+        "SELECT user_id, username, email, password_hash, role, status FROM User WHERE username = ? OR email = ?;",
+        (identifier, identifier)
+    )
     user = cur.fetchone()
     conn.close()
 
     if not user or not database.verify_password(password, user["password_hash"]):
-        return jsonify({"error": "Invalid credentials"}), 401
+        return jsonify({"detail": "Invalid username/email or password.", "error": "Invalid credentials"}), 401
+
+    if user["status"] != "Active":
+        return jsonify({"detail": "Account is inactive.", "error": "Account is inactive."}), 403
 
     return jsonify({
         "status": "success",
+        "user": {
+            "user_id": user["user_id"],
+            "username": user["username"],
+            "email": user["email"],
+            "role": user["role"]
+        }
+    })
+
+
+@app.route("/api/auth/register", methods=["POST"])
+def register_api():
+    data = request.get_json(force=True) or {}
+    username = (data.get("username") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+
+    if len(username) < 3:
+        return jsonify({"detail": "Username must be at least 3 characters long."}), 400
+    if "@" not in email or "." not in email.split("@")[-1]:
+        return jsonify({"detail": "Please enter a valid email address."}), 400
+    if len(password) < 6:
+        return jsonify({"detail": "Password must be at least 6 characters long."}), 400
+
+    conn = database.get_db_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute("SELECT user_id FROM User WHERE username = ? OR email = ?;", (username, email))
+        if cur.fetchone():
+            return jsonify({"detail": "Username or email already exists."}), 400
+
+        cur.execute("""
+            INSERT INTO User (username, email, password_hash, role, status)
+            VALUES (?, ?, ?, 'User', 'Active')
+        """, (username, email, database.hash_password(password)))
+        new_id = cur.lastrowid
+        conn.commit()
+        return jsonify({
+            "status": "success",
+            "user_id": new_id,
+            "username": username,
+            "user": {
+                "user_id": new_id,
+                "username": username,
+                "email": email,
+                "role": "User"
+            }
+        })
+    except Exception:
+        conn.rollback()
+        return jsonify({"detail": "Could not register user."}), 400
+    finally:
+        conn.close()
+
+
+@app.route("/api/auth/user/<int:user_id>", methods=["GET"])
+def get_auth_user(user_id):
+    conn = database.get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT user_id, username, email, role, status FROM User WHERE user_id = ?;", (user_id,))
+    user = cur.fetchone()
+    conn.close()
+    if not user or user["status"] != "Active":
+        return jsonify({"detail": "User not found."}), 404
+    return jsonify({
         "user": {
             "user_id": user["user_id"],
             "username": user["username"],

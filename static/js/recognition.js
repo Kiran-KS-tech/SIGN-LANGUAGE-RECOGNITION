@@ -194,7 +194,7 @@ class GestureRecognitionController {
         hands: handsList,
         landmarks: handsList[0].landmarks,
         handedness: isDual ? "Both Hands" : handsList[0].handedness,
-        user_id: 2,
+        user_id: window.SignAssistAuth ? window.SignAssistAuth.getUserId() : 2,
         text_spoken: this.autoSpeakEnabled
       };
 

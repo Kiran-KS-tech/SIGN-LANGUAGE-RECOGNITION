@@ -244,9 +244,9 @@ async def get_model_info_api():
 
 
 @app.get("/api/history")
-async def get_history_api(limit: int = 50):
+async def get_history_api(limit: int = 50, user_id: Optional[int] = None):
     """Returns recent prediction and speech outputs."""
-    rows = database.get_recent_history(limit=limit)
+    rows = database.get_recent_history(limit=limit, user_id=user_id)
     return JSONResponse(rows)
 
 
@@ -282,15 +282,25 @@ async def get_stats_api():
 
 @app.post("/api/auth/login")
 async def login_api(payload: LoginRequest):
-    """Authenticates user against User table."""
+    """Authenticates user against User table by username or email."""
+    identifier = payload.username.strip()
+    if not identifier or not payload.password:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username and password are required.")
+
     conn = database.get_db_connection()
     cur = conn.cursor()
-    cur.execute("SELECT user_id, username, email, password_hash, role, status FROM User WHERE username = ?;", (payload.username,))
+    cur.execute(
+        "SELECT user_id, username, email, password_hash, role, status FROM User WHERE username = ? OR email = ?;",
+        (identifier, identifier)
+    )
     user = cur.fetchone()
     conn.close()
 
     if not user or not database.verify_password(payload.password, user["password_hash"]):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password.")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username/email or password.")
+
+    if user["status"] != "Active":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is inactive.")
 
     return JSONResponse({
         "status": "success",
@@ -305,22 +315,69 @@ async def login_api(payload: LoginRequest):
 
 @app.post("/api/auth/register")
 async def register_api(payload: RegisterRequest):
-    """Registers a new user in the User table."""
+    """Registers a new user in the User table with input validation."""
+    username = payload.username.strip()
+    email = payload.email.strip().lower()
+    password = payload.password
+
+    if len(username) < 3:
+        raise HTTPException(status_code=400, detail="Username must be at least 3 characters long.")
+    if "@" not in email or "." not in email.split("@")[-1]:
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters long.")
+
     conn = database.get_db_connection()
     cur = conn.cursor()
     try:
+        cur.execute("SELECT user_id FROM User WHERE username = ? OR email = ?;", (username, email))
+        if cur.fetchone():
+            raise HTTPException(status_code=400, detail="Username or email already exists.")
+
         cur.execute("""
             INSERT INTO User (username, email, password_hash, role, status)
             VALUES (?, ?, ?, 'User', 'Active')
-        """, (payload.username, payload.email, database.hash_password(payload.password)))
+        """, (username, email, database.hash_password(password)))
         new_id = cur.lastrowid
         conn.commit()
-        return JSONResponse({"status": "success", "user_id": new_id, "username": payload.username})
-    except Exception as e:
+        return JSONResponse({
+            "status": "success",
+            "user_id": new_id,
+            "username": username,
+            "user": {
+                "user_id": new_id,
+                "username": username,
+                "email": email,
+                "role": "User"
+            }
+        })
+    except HTTPException:
+        raise
+    except Exception:
         conn.rollback()
-        raise HTTPException(status_code=400, detail="Username or email already exists.")
+        raise HTTPException(status_code=400, detail="Could not register user.")
     finally:
         conn.close()
+
+
+@app.get("/api/auth/user/{user_id}")
+async def get_auth_user(user_id: int):
+    """Returns public profile details for an existing active user."""
+    conn = database.get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT user_id, username, email, role, status FROM User WHERE user_id = ?;", (user_id,))
+    user = cur.fetchone()
+    conn.close()
+    if not user or user["status"] != "Active":
+        raise HTTPException(status_code=404, detail="User not found.")
+    return JSONResponse({
+        "user": {
+            "user_id": user["user_id"],
+            "username": user["username"],
+            "email": user["email"],
+            "role": user["role"]
+        }
+    })
 
 
 if __name__ == "__main__":

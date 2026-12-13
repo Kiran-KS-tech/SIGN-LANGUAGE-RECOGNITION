@@ -12,40 +12,63 @@
     <div style="text-align:center; margin-bottom:1.5rem;">
       <div class="brand-icon" style="margin: 0 auto 0.75rem auto; width: 48px; height: 48px; font-size: 1.5rem;">🖐</div>
       <h1 style="font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em;">SignAssist AI</h1>
-      <p style="font-size: 0.85rem; color: var(--text-muted);">Sign in to access your assistive profile &amp; history</p>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Sign in with your username or email to access your assistive profile &amp; history</p>
     </div>
 
     <form id="login-form">
       <div class="form-group">
-        <label class="form-label">Username</label>
-        <input type="text" id="username" class="form-control" required placeholder="admin or student" value="student">
+        <label class="form-label" for="username">Username or Email</label>
+        <input type="text" id="username" class="form-control" required placeholder="Enter username or email" autocomplete="username">
       </div>
 
       <div class="form-group">
-        <label class="form-label">Password</label>
-        <input type="password" id="password" class="form-control" required placeholder="Enter password" value="student123">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" id="password" class="form-control" required placeholder="Enter password" autocomplete="current-password">
       </div>
 
       <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;" id="submit-btn">Sign In</button>
-      <div id="login-err" style="color:var(--danger); font-size:0.82rem; margin-top:0.75rem; text-align:center;"></div>
+      <div id="login-msg" style="font-size:0.82rem; margin-top:0.75rem; text-align:center;"></div>
     </form>
 
     <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--text-muted); text-align:center;">
-      <p>Demo Credentials:</p>
-      <p><strong>admin / admin123</strong> (Admin) &bull; <strong>student / student123</strong> (User)</p>
-      <div style="margin-top: 0.75rem;">
-        Don't have an account? <a href="/register" style="color:var(--primary); font-weight:600; text-decoration:none;">Register</a>
+      <p style="margin-bottom:0.5rem;">Quick Demo Accounts:</p>
+      <div style="display:flex; gap:0.5rem; justify-content:center; margin-bottom:0.85rem;">
+        <button type="button" class="btn btn-secondary btn-sm" id="demo-student-btn">Student Demo</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="demo-admin-btn">Admin Demo</button>
+      </div>
+      <div>
+        Don't have an account? <a href="/register" style="color:var(--primary); font-weight:600; text-decoration:none;">Create Account</a>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <a href="/" style="color:var(--text-muted); text-decoration:none;">&larr; Back to Live Recognition</a>
       </div>
     </div>
   </div>
 
   <script>
+    const msgBox = document.getElementById('login-msg');
+    const submitBtn = document.getElementById('submit-btn');
+
+    document.getElementById('demo-student-btn').addEventListener('click', () => {
+      document.getElementById('username').value = 'student';
+      document.getElementById('password').value = 'student123';
+    });
+
+    document.getElementById('demo-admin-btn').addEventListener('click', () => {
+      document.getElementById('username').value = 'admin';
+      document.getElementById('password').value = 'admin123';
+    });
+
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const errBox = document.getElementById('login-err');
-      errBox.textContent = '';
+      msgBox.style.color = 'var(--danger)';
+      msgBox.textContent = '';
+
       const u = document.getElementById('username').value.trim();
       const p = document.getElementById('password').value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
 
       try {
         const res = await fetch('/api/auth/login', {
@@ -54,14 +77,19 @@
           body: JSON.stringify({ username: u, password: p })
         });
         const data = await res.json();
-        if (res.ok) {
+        if (res.ok && data.user) {
           localStorage.setItem('signassist_user', JSON.stringify(data.user));
-          window.location.href = '/';
+          msgBox.style.color = 'var(--success, #10b981)';
+          msgBox.textContent = 'Login successful! Redirecting...';
+          setTimeout(() => { window.location.href = '/'; }, 400);
         } else {
-          errBox.textContent = data.detail || data.error || 'Invalid credentials';
+          msgBox.textContent = data.detail || data.error || 'Invalid credentials';
         }
       } catch (err) {
-        errBox.textContent = 'Connection error: ' + err.message;
+        msgBox.textContent = 'Connection error: ' + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In';
       }
     });
   </script>
